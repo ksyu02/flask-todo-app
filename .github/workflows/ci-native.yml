@@ -2,23 +2,25 @@ name: Flask CI
 
 on:
   push:
-    branches: [master]
+    branches:
+      - master
   pull_request:
-    branches: [master]
+    branches:
+      - master
   workflow_dispatch:
 
 jobs:
   build:
-    
     runs-on: ubuntu-22.04
-    steps:К
+
+    steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.8"
 
       - name: Install dependencies
         run: |
@@ -35,6 +37,7 @@ jobs:
           python manage.py runserver &
           SERVER_PID=$!
           trap "kill $SERVER_PID" EXIT
+
           for i in {1..15}; do
             if curl -fsS http://127.0.0.1:7345/; then
               echo "Flask server is working!"
@@ -42,5 +45,6 @@ jobs:
             fi
             sleep 2
           done
+
           echo "Flask server failed to start"
           exit 1
